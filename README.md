@@ -5,7 +5,7 @@
 | Vertex expansions | 5,108 | 13,193 |
 | Edge inspections | 102,522 | 52,268 |
 
-Keeping search state reduced expansions in this experiment, but maintaining lookahead labels and extracting routes required more edge inspections. Both planners agreed on every optimal-cost or no-path result. These counters describe algorithm work, not a measured wall-clock speedup.
+Keeping search state reduced expansions in this experiment, but maintaining lookahead labels and extracting routes took more edge inspections. Both planners agreed on every optimal-cost or no-path result. The counters track algorithm work rather than wall-clock time, so they are not a measured speedup.
 
 ## Reproduce a repair sequence
 
@@ -30,9 +30,9 @@ planner.move_start((2, 1))
 assert planner.repair()["path_length"] == 7
 ```
 
-The goal stays fixed and edges have unit cost. Arbitrary weights, hidden map changes and moving targets are outside this planner's contract.
+The goal stays fixed and edges have unit cost. The planner does not support arbitrary weights, hidden map changes or moving targets.
 
-## Compare policies under visible observation rules
+## Compare navigation policies
 
 The navigation arena is a second experiment:
 
@@ -47,7 +47,7 @@ python -m agent_arena replay --input artifacts/navigation.json --output artifact
 | BFS planning oracle | Full map | 12/12 |
 | DFS explorer with episode memory | Four neighboring cells | 12/12 |
 
-The DFS information budget differs from the full-map policies. Its longer paths measure exploration, not model quality under equal information. An optional local causal-model adapter has strict action parsing and call budgets; checkpoint inference remains unrun. The default code uses Python's standard library and classical search.
+The DFS explorer has a different information budget from the two full-map policies. Its longer paths reflect the cost of exploring and do not measure model quality under equal information. An optional local causal-model adapter has strict action parsing and call budgets, but no checkpoint inference has been run. The default code uses Python's standard library and classical search.
 
 ```mermaid
 flowchart TD
@@ -71,7 +71,7 @@ flowchart TD
 - `transcripts/`: navigation episodes and recorded repair traces.
 - `arena-notes/`: [search design](arena-notes/search-and-memory.md), [policy catalog](arena-notes/policy-catalog.md) and [work measurements](arena-notes/repair-work-measurements.md).
 
-The recorded navigation report passed 56/56 invariants and 56/56 transition replays. Replanning matched BFS on 156/156 snapshots, including 30 no-path cases. The full suite contains 51 tests, including 1,000 generated differential repairs. [Scenario checks](arena-notes/scenario-checks.md) distinguish those results from the unrun local-model path.
+The recorded navigation report passed 56/56 invariants and 56/56 transition replays. Replanning matched BFS on 156/156 snapshots, including 30 no-path cases. The full suite contains 51 tests, including 1,000 generated differential repairs. The [scenario checks](arena-notes/scenario-checks.md) page keeps those results separate from the local-model path, which has not been run.
 
 ```bash
 python -m pip install -e . -r requirements-dev.txt
